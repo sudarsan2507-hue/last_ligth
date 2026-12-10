@@ -1,0 +1,12 @@
+{
+  "name": "last-ligth",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Last Light: a browser 3D FPS built with three.js",
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "npx --yes serve -l 8080 .",
+    "build": "node scripts/build-site.mjs",
+    "test": "node scripts/smoke.mjs"
+  }
+}
