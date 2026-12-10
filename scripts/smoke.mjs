@@ -2,7 +2,10 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
-import { chromium } from 'playwright';
+import { createRequire } from 'node:module';
+
+// Works with a local install or a globally installed Playwright.
+const { chromium } = createRequire(import.meta.url)('playwright');
 
 const root = process.argv[2] || '_site';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
