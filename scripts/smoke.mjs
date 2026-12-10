@@ -1,0 +1,40 @@
+// Serves the built site, opens it in headless Chromium and checks the game boots.
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+import { chromium } from 'playwright';
+
+const root = process.argv[2] || '_site';
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
+
+const server = createServer(async (req, res) => {
+  const path = req.url.split('?')[0];
+  const file = join(root, path === '/' ? 'index.html' : path);
+  try {
+    const body = await readFile(file);
+    res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream' });
+    res.end(body);
+  } catch {
+    res.writeHead(404);
+    res.end('not found');
+  }
+}).listen(0);
+const port = server.address().port;
+
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+
+await page.goto(`http://localhost:${port}/`);
+await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 60000 });
+const label = await page.textContent('#play');
+
+await browser.close();
+server.close();
+
+if (errors.length) {
+  console.error('Page errors:\n' + errors.join('\n'));
+  process.exit(1);
+}
+console.log(`Game loaded, play button says "${label.trim()}"`);
