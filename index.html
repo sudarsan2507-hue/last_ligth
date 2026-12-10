@@ -165,5 +165,8 @@ canvas{display:block}
 <script>
 (function(){try{var c=document.createElement('canvas');if(c.getContext('webgl2'))return}catch(e){}document.getElementById('nogl').classList.remove('hide')})();
 </script>
+<script>
+(function(){if(window.claude&&window.claude.use)return;var s=document.getElementById('mpStatus');if(s)s.textContent='Team Battle runs on the Claude-hosted page. Survival is fully playable here.'})();
+</script>
 <script type="module" src="game.js"></script>
 </body></html>
