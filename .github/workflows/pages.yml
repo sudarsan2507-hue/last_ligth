@@ -23,6 +23,11 @@ jobs:
         with:
           node-version: 22
       - run: npm run build
+      - name: Smoke test the built game
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+          npm test
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
