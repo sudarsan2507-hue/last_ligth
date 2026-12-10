@@ -40,7 +40,7 @@ Last Light is a wave survival FPS built from scratch on three.js. There is no in
 - **Light and dark.** Your flashlight helps drones find you. Flares (G) pull them away. A generator powers the lamps and radar; if it falls, crouch beside it to repair it.
 - **Progression.** XP and levels, perks and weapon finishes that unlock as you level, rotating challenges, combo multipliers and kill-streak rewards.
 
-All models are built in code from simple shapes; the game loads no external art. Game code added on top of the bundle lives in `src/ext/` (see its README).
+The four guns use free CC0 models from Quaternius's Ultimate Gun Pack (see Credits). `scripts/pack-guns.mjs` splits each model into its parts (stock, receiver, barrel, optic, magazine, bolt) so reloads, bolt cycling and the menu's assembly preview move real pieces; the hands, scope and any missing moving parts are built in code. Game code added on top of the bundle lives in `src/ext/` (see its README).
 
 ## Features
 
@@ -181,6 +181,9 @@ If WebGL 2 is not available, the page tells you so instead of showing a black sc
 - [Yuka](https://github.com/Mugen87/yuka) by Mugen87 (MIT), with the [Dive](https://github.com/Mugen87/dive) demo as a reference for drone AI
 - Grass technique inspired by [al-ro](https://github.com/al-ro)'s instanced grass work
 - [Rajdhani](https://fonts.google.com/specimen/Rajdhani) typeface by Indian Type Foundry (OFL)
+
+**Art**
+- Gun models: [Ultimate Gun Pack](https://quaternius.com/packs/ultimategun.html) by [Quaternius](https://quaternius.com), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Sources in `assets/models/quaternius-guns/`.
 
 **Tooling**
 - [esbuild](https://esbuild.github.io) for bundling and [Playwright](https://playwright.dev) for headless playtests

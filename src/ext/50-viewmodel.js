@@ -186,14 +186,80 @@ function vmDmr() {
   return g;
 }
 
+// ---- CC0 models (Quaternius gun pack, packed by scripts/pack-guns.mjs into VM_MODELS) ----
+// Each model arrives already split into parts, so the same animations and assembly preview work.
+const VM_BufferGeometry = Object.getPrototypeOf(Ke);
+const VM_Attr = new Ke(1, 1, 1).getAttribute('position').constructor;
+const VM_OLIVE = new ot({ color: 0x4b5237, metalness: 0, roughness: 0.85 });
+const VM_MODEL_MAT = {
+  Main: new ot({ color: 0x30353b, metalness: 0.55, roughness: 0.42 }),
+  MainDark: new ot({ color: 0x1f2125, metalness: 0.08, roughness: 0.68 }),
+  MainLight: new ot({ color: 0x454c53, metalness: 0.72, roughness: 0.34 }),
+  Black: new ot({ color: 0x212226, metalness: 0.08, roughness: 0.66 }),
+  DarkMetal: new ot({ color: 0x33373c, metalness: 0.8, roughness: 0.38 }),
+  Metal: new ot({ color: 0x50565d, metalness: 0.82, roughness: 0.3 }),
+  Grey: new ot({ color: 0x5d6369, metalness: 0.85, roughness: 0.28 }),
+  Green: VM_OLIVE,
+  Glass: VM_MAT.lens,
+};
+const VM_GEO_CACHE = {};
+function vmModelGeo(key, b64, q) {
+  if (VM_GEO_CACHE[key]) return VM_GEO_CACHE[key];
+  const bin = atob(b64), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const i16 = new Int16Array(u8.buffer), f = new Float32Array(i16.length);
+  for (let i = 0; i < i16.length; i++) f[i] = i16[i] * q;
+  const g = new VM_BufferGeometry();
+  g.setAttribute('position', new VM_Attr(f, 3));
+  g.computeVertexNormals(); // flat shading: triangles are not indexed
+  g.computeBoundingSphere();
+  return (VM_GEO_CACHE[key] = g);
+}
+function vmModel(id, kind, opts = {}) {
+  const D = VM_MODELS[id], root = new cn(), P = {}, M = VM_MAT;
+  for (const [name, part] of Object.entries(D.parts)) {
+    const grp = P[name] = vmSub(root, name, ...part.at);
+    for (const [mat, b64] of Object.entries(part.geo)) {
+      const m = (opts.tint && opts.tint[name] && opts.tint[name][mat]) || VM_MODEL_MAT[mat] || M.steel;
+      grp.add(new Ne(vmModelGeo(id + '/' + name + '/' + mat, b64, part.q), m));
+    }
+  }
+  if (!P.mag && D.magBox) { // model has no detachable magazine: add a box mag
+    P.mag = vmSub(root, 'mag', ...D.magBox.at);
+    const [w, h, d] = D.magBox.size;
+    vmPart(P.mag, vB(w, h, d), M.steel, 0, -h / 2, 0);
+    vmPart(P.mag, vB(w * 1.15, h * 0.16, d * 1.08), M.polymer, 0, -h, 0);
+  }
+  if (!P.carrier) { // bolt carrier showing through the ejection port
+    P.carrier = vmSub(root, 'carrier', D.port[0] + 0.002, D.port[1], D.port[2]);
+    vmPart(P.carrier, vB(0.006, 0.018, 0.05), M.bolt, 0, 0, 0);
+  }
+  return { root, parts: P, grip: D.grip, fore: D.fore, magPos: P.mag.position.toArray(), muzzle: D.muzzle, sightY: D.sightY, kind };
+}
+function vmWardenModel() {
+  const tan = { Main: VM_MAT.polymerTan, MainDark: VM_MAT.polymerTan };
+  const g = vmModel('warden', 'semi', { tint: { stock: tan } });
+  const M = VM_MAT, O = g.parts.optic; // scope on the rail, its axis on the sight line
+  const o = O.position, y = 0.066 - o.y, z = (v) => v - o.z;
+  vmTube(O, 0.019, 0.24, M.steel, 0, y, z(-0.05));
+  vmTube(O, 0.026, 0.05, M.steel, 0, y, z(-0.19), null, 0.02);
+  vmTube(O, 0.024, 0.05, M.steel, 0, y, z(0.08), null, 0.019);
+  vmPart(O, vB(0.03, 0.05, 0.016), M.steel, 0, y - 0.03, z(-0.1));
+  vmPart(O, vB(0.03, 0.05, 0.016), M.steel, 0, y - 0.03, z(0.01));
+  vmPart(O, vB(0.026, 0.026, 0.002), M.lens, 0, y, z(-0.216));
+  return g;
+}
+// models first; the code-built guns stay as a fallback
+const vmTry = (fn, fallback) => () => { try { return fn(); } catch (e) { console.warn('gun model failed', e); return fallback(); } };
+
 const VM_GUNS = {
-  carbine: { slot: 'ar', name: 'VK-12 Carbine', role: 'Full auto · balanced', build: vmCarbine,
+  carbine: { slot: 'ar', name: 'VK-12 Carbine', role: 'Full auto · balanced', build: vmTry(() => vmModel('carbine', 'auto'), vmCarbine),
     stats: { NAME: 'VK-12 CARBINE' } },
-  smg: { slot: 'ar', name: 'Rook SMG', role: 'Full auto · fast, short range', build: vmSmg,
+  smg: { slot: 'ar', name: 'Rook SMG', role: 'Full auto · fast, short range', build: vmTry(() => vmModel('smg', 'auto'), vmSmg),
     stats: { NAME: 'ROOK SMG', RATE: 15, DAMAGE: 15, CLIP: 36, AMMO: 180, RELOAD_TIME: 1.45, FALLOFF: [16, 40, 0.5], SPREAD_BASE: 0.004, SPREAD_PER_SHOT: 0.0022, SPREAD_MAX: 0.028, ADS_SPREAD_MULT: 0.45, RANGE: 120 } },
-  longbow: { slot: 'sniper', name: 'Longbow Bolt Rifle', role: 'Bolt action · one shot, one kill', build: vmBoltRifle,
+  longbow: { slot: 'sniper', name: 'Longbow Bolt Rifle', role: 'Bolt action · one shot, one kill', build: vmTry(() => vmModel('longbow', 'bolt'), vmBoltRifle),
     stats: { NAME: 'LONGBOW' } },
-  warden: { slot: 'sniper', name: 'Warden DMR', role: 'Semi auto · quick follow-up shots', build: vmDmr,
+  warden: { slot: 'sniper', name: 'Warden DMR', role: 'Semi auto · quick follow-up shots', build: vmTry(vmWardenModel, vmDmr),
     stats: { NAME: 'WARDEN DMR', ADS_FOV: 30, RATE: 4, SHOT_TIME: 0.24, DAMAGE: 68, WEAK_MULT: 2.2, CLIP: 10, AMMO: 50, RELOAD_TIME: 2.0, SWAY: 0.002, SPREAD_BASE: 0.03, SPREAD_MAX: 0.04 } },
 };
 // keep the stock values so switching back restores them
@@ -387,7 +453,7 @@ function vmFrame(dt) {
     m.visible = !(away > 0.95 && back < 0.05);
     if (r.gun.kind !== 'bolt') {
       const ch = vmSeg(t, 0.78, 0.84) * (1 - vmSeg(t, 0.86, 0.9));
-      P.charging.position.z += ch * 0.06;
+      if (P.charging) P.charging.position.z += ch * 0.06;
       P.carrier.position.z += ch * 0.06;
     } else {
       const c = vmSeg(t, 0.75, 0.8) * (1 - vmSeg(t, 0.88, 0.93));
