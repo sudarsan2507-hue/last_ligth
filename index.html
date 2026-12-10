@@ -161,5 +161,9 @@ canvas{display:block}
   <button class="btn" id="again">Play again</button>
 </div></div>
 
+<div id="nogl" class="hide" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0c10;z-index:20;text-align:center;padding:24px;font-size:20px">Your browser or GPU does not support WebGL 2, which Last Light needs.<br>Try the latest Chrome, Edge or Firefox with hardware acceleration on.</div>
+<script>
+(function(){try{var c=document.createElement('canvas');if(c.getContext('webgl2'))return}catch(e){}document.getElementById('nogl').classList.remove('hide')})();
+</script>
 <script type="module" src="game.js"></script>
 </body></html>
