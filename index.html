@@ -30,6 +30,7 @@ canvas{display:block}
 <noscript><div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0c10;z-index:20;text-align:center;padding:24px">Last Light needs JavaScript to run. Please enable it and reload.</div></noscript>
 
 <style>
+.row{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap}.row .ghost{margin-top:0}
 #menu,#over,#pause{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(8,9,12,.15),rgba(8,9,12,.78));z-index:5}
 .card{text-align:center;padding:24px;max-width:920px}
 .card h1{font-size:clamp(52px,9vw,112px);letter-spacing:.28em;margin:0 0 0 .28em;font-weight:700;line-height:1;text-shadow:0 6px 40px rgba(0,0,0,.6)}
@@ -72,7 +73,7 @@ canvas{display:block}
     <div><b>1 / 2 / Q</b><span>Rifle / sniper</span></div><div><b>C / CTRL</b><span>Crouch · slide when sprinting</span></div>
     <div><b>SPACE IN SLIDE</b><span>Slide-jump</span></div><div><b>TAB</b><span>Scoreboard</span></div>
   </div>
-  <div class="note">Survival: scouts strafe, heavies fire bursts, yellow-eyed kamikazes dive at you; drones need line of sight, so walls are cover. Team Battle: rifle headshots deal double, the sniper one-shots. Esc pauses.</div>
+  <div class="note">Survival: scouts strafe, heavies fire bursts, yellow-eyed kamikazes dive at you; drones need line of sight, so walls are cover. Team Battle: rifle headshots deal double, the sniper one-shots. Esc or P pauses.</div>
 </div></div>
 
 <style>
@@ -147,7 +148,7 @@ canvas{display:block}
   <div id="banner" class="p"><div id="bannerA"></div><div id="bannerB"></div></div>
 </div>
 
-<div id="pause" class="hide"><div class="card"><h1 style="font-size:64px">PAUSED</h1><div class="tag">THE DRONES ARE WAITING</div><button class="btn" id="resume">Resume</button></div></div>
+<div id="pause" class="hide"><div class="card"><h1 style="font-size:64px">PAUSED</h1><div class="tag" id="pauseTag">THE DRONES ARE WAITING</div><div class="row"><button class="btn" id="resume">Resume</button><button class="ghost" id="restart">Restart</button><button class="ghost" id="quit">Quit to menu</button></div></div></div>
 
 <style>
 .stats{display:flex;gap:16px;justify-content:center;margin:8px 0 30px;flex-wrap:wrap}
@@ -158,7 +159,7 @@ canvas{display:block}
   <h1 style="font-size:clamp(44px,7vw,84px)">YOU FELL</h1>
   <div class="tag" id="oBest">Best: 0</div>
   <div class="stats"><div><span class="lbl">SCORE</span><b id="oScore">0</b></div><div><span class="lbl">WAVE</span><b id="oWave">0</b></div><div><span class="lbl">DRONES DOWN</span><b id="oKills">0</b></div></div>
-  <button class="btn" id="again">Play again</button>
+  <div class="row"><button class="btn" id="again">Play again</button><button class="ghost" id="overMenu">Main menu</button></div>
 </div></div>
 
 <div id="nogl" class="hide" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0c10;z-index:20;text-align:center;padding:24px;font-size:20px">Your browser or GPU does not support WebGL 2, which Last Light needs.<br>Try the latest Chrome, Edge or Firefox with hardware acceleration on.</div>
