@@ -278,7 +278,7 @@ llApplyTint();
   document.head.appendChild(css);
   const prof = document.createElement('div');
   prof.id = 'llProfile';
-  const keys = document.querySelector('#menu .keys');
+  const keys = document.querySelector('#menu .ctl');
   keys.parentNode.insertBefore(prof, keys);
   const hud = ge('hud');
   hud.insertAdjacentHTML('beforeend', '<div id="llCombo"></div><div id="llXpHud"><span id="llXpTxt"></span><div class="llBar"><i id="llXpFill"></i></div></div>');
@@ -371,5 +371,6 @@ var llReady;
 function llFrame(dt) {
   if (!llReady) return;
   llTick(dt);
+  vmFrame(dt);
   if (typeof llLightFrame === 'function') llLightFrame(dt);
 }
