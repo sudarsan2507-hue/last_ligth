@@ -363,3 +363,7 @@ new MutationObserver(() => { if (!ge('menu').classList.contains('hide')) llRende
 window.__game.profile = () => LLP;
 window.__game.run = () => LLR;
 window.__game.damage = (d, n, info) => vm(d, n, info);
+
+// called by the bundle at the end of its run reset and after it queues a wave
+function llAfterReset() { if (typeof llMapRunStart === 'function') llMapRunStart(); }
+function llAfterWave(w) { if (typeof llMapWave === 'function') llMapWave(w); }

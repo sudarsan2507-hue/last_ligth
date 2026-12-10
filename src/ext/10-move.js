@@ -62,7 +62,8 @@ function llTryMantle() {
   llBasis();
   const p = Z.collider.start, R = je.PLAYER.RADIUS, feet = p.y - R;
   const f = LLM.fwd;
-  const hit = llRay(LLM.o.set(p.x, feet + 0.85, p.z), f);
+  let hit = llRay(LLM.o.set(p.x, feet + 0.85, p.z), f);
+  if (!hit || hit.distance > R + 0.55) hit = llRay(LLM.o.set(p.x, feet + 1.5, p.z), f);
   if (!hit || hit.distance > R + 0.55) return false;
   const reach = hit.distance + R + 0.15;
   const top = LLM.o.set(p.x + f.x * reach, feet + 2.35, p.z + f.z * reach);
@@ -96,7 +97,7 @@ function llMove(dt) {
   const sprint = (fn.ShiftLeft || fn.ShiftRight) && fn.KeyW && !fn.KeyS && A.ads < 0.5 && A.weapon !== 'reload';
   A.stamina = Math.min(100, A.stamina + P.STAMINA_REGEN * dt);
   const crouch = (fn.KeyC || fn.ControlLeft) && A.slideT <= 0;
-  const acc = Z.onFloor ? (sprint ? P.SPRINT : P.WALK) * (A.ads > 0.5 ? 0.6 : 1) * (crouch ? 0.5 : 1) : P.AIR;
+  const acc = (Z.onFloor ? (sprint ? P.SPRINT : P.WALK) * (A.ads > 0.5 ? 0.6 : 1) * (crouch ? 0.5 : 1) : P.AIR) * (window.llWaterMul ? llWaterMul() : 1);
 
   if (A.slideT > 0) {
     A.slideT -= dt;
