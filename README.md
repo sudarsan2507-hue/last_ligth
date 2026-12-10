@@ -26,3 +26,17 @@ Built with [three.js](https://threejs.org) (octree and capsule collision), [pmnd
 Scouts strafe, heavies fire bursts and yellow-eyed kamikazes dive at you. Drones need line of sight, so walls are cover.
 
 Team Battle (Ember vs Tide) uses Claude's shared room service, so it only works on the Claude-hosted page. Survival works everywhere.
+
+## Run locally
+
+```bash
+npm start          # serves the game on http://localhost:8080
+npm run build      # stages the site into _site/
+npm test           # boots the built game in headless Chromium
+```
+
+The game needs a browser with WebGL 2 (current Chrome, Edge or Firefox).
+
+## Deploy
+
+Every push to `main` runs `.github/workflows/pages.yml`, which builds the site, smoke tests it and publishes it to GitHub Pages. In the repository settings, Pages must use **GitHub Actions** as its source.
