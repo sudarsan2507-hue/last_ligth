@@ -36,7 +36,7 @@ Last Light is a wave survival FPS built from scratch on three.js. There is no in
 - **Four guns, two slots.** VK-12 Carbine or Rook SMG as your primary, Longbow bolt rifle or Warden DMR as your secondary. Pick them on the menu and watch each one assemble part by part.
 - **Guns with working parts.** Gloved hands on the grip and handguard, a bolt carrier that cycles with each shot, ejected casings, magazine swaps on reload, a working bolt on the Longbow, and an inspect animation (T).
 - **Movement.** Sprint without a meter, dash (E, once in the air too), climb ledges (Space), and slide downhill to pick up speed.
-- **Four maps.** Ruined Outpost, Relay Ridge, Sawmill and Flooded Quarry, each with its own cover and wave mix.
+- **Four maps, four environments.** Ruined Outpost (storm-soaked forest with rain and lightning), Relay Yard (smoggy industrial yard with smokestacks on the skyline), Frozen Sawmill (snowfall and frosted pines) and Oasis Quarry (desert with cacti and mesas). Each has its own sky, fog, light, ground, weather, cover and wave mix.
 - **Light and dark.** Your flashlight helps drones find you. Flares (G) pull them away. A generator powers the lamps and radar; if it falls, crouch beside it to repair it.
 - **Progression.** XP and levels, perks and weapon finishes that unlock as you level, rotating challenges, combo multipliers and kill-streak rewards.
 
@@ -184,6 +184,8 @@ If WebGL 2 is not available, the page tells you so instead of showing a black sc
 
 **Art**
 - Gun models: [Ultimate Gun Pack](https://quaternius.com/packs/ultimategun.html) by [Quaternius](https://quaternius.com), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Sources in `assets/models/quaternius-guns/`.
+
+- Ground textures: forest_leaves_04, gravel_concrete, snow_02 and aerial_sand from [Poly Haven](https://polyhaven.com) (CC0), resized to 512 px in `tex/`.
 
 **Tooling**
 - [esbuild](https://esbuild.github.io) for bundling and [Playwright](https://playwright.dev) for headless playtests

@@ -275,39 +275,75 @@ const VM_LOAD = (() => {
 // Right hand: built around the pistol grip axis. Left hand: under the handguard.
 // Each hand is a group posed in gun space; a forearm runs from its wrist to an elbow
 // point off-screen and is re-aimed every frame.
-function vmRightHand() {
-  const M = VM_MAT, h = new cn();
-  vmPart(h, vB(0.03, 0.095, 0.05), M.glove, 0.03, -0.005, 0.008);      // back of hand (faces the camera)
-  vmPart(h, vB(0.06, 0.03, 0.035), M.glove, 0.012, 0.045, 0.028);       // web of the hand over the grip
-  vmPart(h, vB(0.022, 0.05, 0.034), M.knuckle, 0.042, 0.0, 0.01);       // glove knuckle pad
-  for (let i = 0; i < 3; i++) {                                          // fingers wrapped round the front
-    vmPart(h, vB(0.064, 0.019, 0.02), M.glove, 0.006, -0.012 - i * 0.022, -0.034);
-    vmPart(h, vB(0.018, 0.018, 0.03), M.glove, -0.026, -0.012 - i * 0.022, -0.02);
+// Hands are built from rounded capsules and ellipsoids merged into one mesh per material,
+// so they read as gloved hands (not boxes) and still cost two draw calls each.
+const VM_Ro = Ro; // CapsuleGeometry(radius, length, capSegments, radialSegments)
+function vmMerge(pieces) {
+  const pos = [], nor = [];
+  for (const { geo, m } of pieces) {
+    const g = (geo.index ? geo.toNonIndexed() : geo.clone()).applyMatrix4(m);
+    pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array);
   }
-  vmPart(h, vB(0.016, 0.016, 0.052), M.glove, 0.024, 0.032, -0.05, 0.25);  // index finger along the frame
-  vmPart(h, vB(0.018, 0.02, 0.055), M.glove, -0.028, 0.035, 0.0, 0.3);     // thumb on the far side
+  const out = new VM_BufferGeometry();
+  out.setAttribute('position', new VM_Attr(new Float32Array(pos), 3));
+  out.setAttribute('normal', new VM_Attr(new Float32Array(nor), 3));
+  out.computeBoundingSphere();
+  return out;
+}
+const VM_CAP = new VM_Ro(1, 1, 4, 10), VM_BALL = new Ei(1, 14, 10);
+// capsule of radius r and straight length len, centred at p, axis 'x' | 'y' | 'z', extra rotation e
+function vmCap(list, r, len, p, axis, e = [0, 0, 0]) {
+  const m = new xt(), q = new ai().setFromEuler(new hn(e[0] + (axis === 'z' ? Math.PI / 2 : 0), e[1], e[2] + (axis === 'x' ? Math.PI / 2 : 0)));
+  // capsule geometry has radius 1 and length 1: scale radius on x/z, length+caps on y
+  m.compose(it(...p), q, it(r, (len + 2 * r) / 3, r));
+  list.push({ geo: VM_CAP, m });
+}
+function vmBlob(list, s, p, e = [0, 0, 0]) {
+  const m = new xt(); m.compose(it(...p), new ai().setFromEuler(new hn(...e)), it(...s));
+  list.push({ geo: VM_BALL, m });
+}
+function vmHandMesh(h, glove, pad) {
+  h.add(new Ne(vmMerge(glove), VM_MAT.glove));
+  if (pad.length) h.add(new Ne(vmMerge(pad), VM_MAT.knuckle));
+}
+function vmRightHand() {
+  const h = new cn(), G = [], K = [];
+  vmBlob(G, [0.018, 0.05, 0.03], [0.028, -0.004, 0.008]);            // palm / back of the hand
+  vmCap(G, 0.015, 0.03, [0.012, 0.043, 0.022], 'x');                 // web over the top of the grip
+  for (let i = 0; i < 3; i++) {                                      // fingers wrapped round the front
+    const y = -0.012 - i * 0.021, r = 0.0098 - i * 0.0006;
+    vmCap(G, r, 0.04, [0.006, y, -0.034], 'x', [0, 0.18, 0]);
+    vmCap(G, r * 0.92, 0.016, [-0.026, y, -0.018], 'z', [0, 0.5, 0]);
+  }
+  vmCap(G, 0.0088, 0.04, [0.024, 0.032, -0.05], 'z', [0.22, 0, 0]); // index finger along the frame
+  vmCap(G, 0.0105, 0.036, [-0.027, 0.036, -0.002], 'z', [0.32, 0.12, 0]); // thumb on the far side
+  vmCap(K, 0.012, 0.045, [0.043, -0.008, -0.012], 'y');              // knuckle pad
+  vmCap(K, 0.013, 0.012, [0.03, 0.008, 0.04], 'x');                   // wrist strap
+  vmHandMesh(h, G, K);
   h.userData.wrist = it(0.035, -0.02, 0.06);
   h.scale.setScalar(1.45);
   return h;
 }
 function vmLeftHand() {
-  const M = VM_MAT, h = new cn();
-  vmPart(h, vB(0.062, 0.026, 0.095), M.glove, -0.004, -0.016, 0.005);   // palm under the handguard
-  for (let i = 0; i < 4; i++) {                                          // fingers curling up the left side
-    const z = -0.036 + i * 0.022;
-    vmPart(h, vB(0.017, 0.05, 0.018), M.glove, -0.04, 0.008, z);
-    vmPart(h, vB(0.022, 0.015, 0.018), M.glove, -0.028, 0.035, z);
+  const h = new cn(), G = [], K = [];
+  vmBlob(G, [0.032, 0.013, 0.05], [-0.004, -0.017, 0.006]);          // palm under the handguard
+  for (let i = 0; i < 4; i++) {                                      // fingers curling up the left side
+    const z = -0.036 + i * 0.022, r = 0.0088 - Math.abs(i - 1.2) * 0.0005;
+    vmCap(G, r, 0.03, [-0.039, 0.004, z], 'y', [0, 0, -0.15]);
+    vmCap(G, r * 0.9, 0.012, [-0.029, 0.031, z], 'x', [0, 0, 0.2]);
   }
-  vmPart(h, vB(0.017, 0.04, 0.06), M.glove, 0.036, 0.004, 0.012, 0, 0, -0.2); // thumb along the right side
-  vmPart(h, vB(0.05, 0.03, 0.04), M.knuckle, -0.012, -0.03, 0.045);     // heel of the hand
+  vmCap(G, 0.0098, 0.042, [0.035, 0.004, 0.012], 'z', [0, 0, -0.2]); // thumb along the right side
+  vmBlob(K, [0.026, 0.018, 0.022], [-0.012, -0.029, 0.046]);          // heel of the hand
+  vmCap(K, 0.012, 0.02, [-0.006, -0.03, 0.07], 'x');                  // wrist strap
+  vmHandMesh(h, G, K);
   h.userData.wrist = it(-0.01, -0.035, 0.07);
   h.scale.setScalar(1.45);
   return h;
 }
 function vmForearm() {
   const M = VM_MAT, g = new cn();
-  vmPart(g, vC(0.037, 0.035, 12), M.cuff, 0, 0, 0.018, Math.PI / 2);
-  vmPart(g, vC(0.043, 1, 12, 0.052), M.sleeve, 0, 0, 0.5, Math.PI / 2, 0, 0, 'sleeve');
+  vmPart(g, vC(0.034, 0.04, 16, 0.036), M.cuff, 0, 0, 0.02, Math.PI / 2);
+  vmPart(g, vC(0.038, 1, 16, 0.05), M.sleeve, 0, 0, 0.5, Math.PI / 2, 0, 0, 'sleeve');
   return g;
 }
 const vmTmp = { a: null, b: null };
@@ -383,7 +419,7 @@ function vmPoseHands(r, reloadK, boltK) {
   const rw = r.R.userData.wrist.clone().applyMatrix4(r.R.matrix);
   const lw = r.L.userData.wrist.clone().applyMatrix4(r.L.matrix);
   vmAimForearm(r.RF, rw, rw.clone().add(it(0.17, -0.26, 0.5)));
-  vmAimForearm(r.LF, lw, lw.clone().add(it(-0.22, -0.3, 0.42)));
+  vmAimForearm(r.LF, lw, lw.clone().add(it(-0.36, -0.24, 0.4)));
 }
 
 // shell casings, shared by all guns

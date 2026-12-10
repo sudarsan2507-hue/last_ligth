@@ -372,5 +372,6 @@ function llFrame(dt) {
   if (!llReady) return;
   llTick(dt);
   vmFrame(dt);
+  llBiomeFrame(dt);
   if (typeof llLightFrame === 'function') llLightFrame(dt);
 }

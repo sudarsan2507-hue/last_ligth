@@ -5,10 +5,10 @@
 
 const LLMAP_KEY = 'lastlight_map';
 const LLMAPS = {
-  outpost: { name: 'Ruined Outpost', desc: 'Forest clearing, crates and broken walls' },
-  ridge: { name: 'Relay Ridge', desc: 'Three-level radio tower. Height wins, but the top is exposed' },
-  sawmill: { name: 'Sawmill', desc: 'Log lanes, open sheds and a walkable roof. Kamikazes love it' },
-  quarry: { name: 'Flooded Quarry', desc: 'Rock ring around a flooded pit. Water slows you; ledges are gold' },
+  outpost: { name: 'Ruined Outpost', desc: 'Storm-soaked forest clearing. Rain, lightning, crates and broken walls' },
+  ridge: { name: 'Relay Yard', desc: 'Smoggy industrial yard round a three-level radio tower. Height wins, but the top is exposed' },
+  sawmill: { name: 'Frozen Sawmill', desc: 'Snowbound log lanes, open sheds and a walkable roof. Kamikazes love it' },
+  quarry: { name: 'Oasis Quarry', desc: 'Desert rock ring around a flooded pit. Water slows you; ledges are gold' },
 };
 const LLM_STATE = { id: 'outpost', stash: null, group: null, lamps: [], pickupHome: null, spawn: [0, 22], water: null };
 
@@ -243,6 +243,7 @@ function llSetMap(id) {
   S.id = id;
   window.llBounds = cfg.bounds;
   try { localStorage.setItem(LLMAP_KEY, id); } catch {}
+  llBiomeApply(id);
   try { $n.compile(jt, Me); } catch {}
   llRenderMapPicker();
 }

@@ -6,6 +6,7 @@ const files = ['index.html', 'game.js', '404.html', 'favicon.svg', 'robots.txt',
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
+cpSync('tex', `${out}/tex`, { recursive: true });
 for (const f of files) {
   if (!existsSync(f)) throw new Error(`Missing ${f}`);
   cpSync(f, `${out}/${f}`);
