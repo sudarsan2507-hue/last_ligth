@@ -29,6 +29,8 @@ const LLP_CHALLENGES = [
   { id: 'long', text: 'Get 5 longshot kills', goal: 5, xp: 350 },
   { id: 'clean', text: 'Clear a wave without taking damage', goal: 1, xp: 400 },
   { id: 'heavy', text: 'Down 5 heavy drones', goal: 5, xp: 400 },
+  { id: 'flare', text: 'Blow up 3 kamikazes with flares', goal: 3, xp: 450 },
+  { id: 'repair', text: 'Repair 500 generator power', goal: 5, xp: 350 },
 ];
 const LLP_STREAKS = [
   { at: 4, id: 'over', name: 'OVERCHARGE', desc: '+60% damage for 8 s' },
@@ -230,19 +232,14 @@ function llTickSentry(dt) {
   vm(best, 16);
 }
 
-// per-frame tick, driven from the HUD loop below
-let llLastT = performance.now();
-function llTick() {
-  requestAnimationFrame(llTick);
-  const now = performance.now(), dt = Math.min(0.05, (now - llLastT) / 1000);
-  llLastT = now;
+// per-frame tick, called from the bundle's frame update (llFrame)
+function llTick(dt) {
   if (A.mode !== 'play' || A.pvp) return;
   if (LLR.overT > 0) LLR.overT -= dt;
   llTickSentry(dt);
-  if (A.time - LLR.comboT > 3.5 && LLR.combo) { LLR.combo = 0; }
+  if (A.time - LLR.comboT > 3.5 && LLR.combo) LLR.combo = 0;
   llHudCombo();
 }
-requestAnimationFrame(llTick);
 
 // ---- weapon finish ----
 const llGunMats = [];
@@ -365,5 +362,14 @@ window.__game.run = () => LLR;
 window.__game.damage = (d, n, info) => vm(d, n, info);
 
 // called by the bundle at the end of its run reset and after it queues a wave
-function llAfterReset() { if (typeof llMapRunStart === 'function') llMapRunStart(); }
-function llAfterWave(w) { if (typeof llMapWave === 'function') llMapWave(w); }
+function llAfterReset() { llMapRunStart(); llLightRunStart(); }
+function llAfterWave(w) { llMapWave(w); llLightWave(w); }
+
+// llReady is a var so it reads as undefined (not a TDZ error) when the bundle's
+// first frame runs before these files have loaded.
+var llReady;
+function llFrame(dt) {
+  if (!llReady) return;
+  llTick(dt);
+  if (typeof llLightFrame === 'function') llLightFrame(dt);
+}

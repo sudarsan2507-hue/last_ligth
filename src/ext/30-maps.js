@@ -153,7 +153,7 @@ function llBuildSawmill(g) {
   llBox(g, 3, 1.1, 1.2, hx, 0.55, hz, L.metal); // saw bench
   // crates as mantle steps
   for (const [x, z] of [[-3, -12], [7, 2], [-12, 2], [12, -2]]) llBox(g, 1.3, 1.3, 1.3, x, 0.65, z, L.wood, x * 0.3);
-  return { spawn: [0, 24], lamps: [[-9, -2], [10, 3], [0, -12]], pickups: [[0, 0], [-14, 14], [14, -10], [-20, -8], [8, 20], [18, -18]], bounds: 115, extra: 'kamikaze' };
+  return { spawn: [0, 24], lamps: [[-9, -2], [10, 3], [0, -12]], pickups: [[3, 2], [-14, 14], [14, -10], [-20, -8], [8, 20], [18, -18]], bounds: 115, extra: 'kamikaze' };
 }
 
 function llBuildQuarry(g) {
@@ -193,7 +193,7 @@ function llBuildQuarry(g) {
   w.receiveShadow = true;
   w.userData.noCollide = true;
   g.add(w);
-  return { spawn: [0, 30], lamps: [[-10, 12], [12, -10], [0, -16]], pickups: [[0, 13], [-13, -4], [15, 6], [-7, -15], [5, -12], [-15, 8]], bounds: 110, extra: 'heavy', water: 9.5 };
+  return { spawn: [0, 30], lamps: [[-10, 12], [12, -10], [0, -16]], pickups: [[-4, 12], [-13, -4], [15, 6], [-7, -15], [5, -12], [-15, 8]], bounds: 110, extra: 'heavy', water: 9.5 };
 }
 
 function llSetMap(id) {
@@ -217,6 +217,7 @@ function llSetMap(id) {
     col.add(g);
     S.group = g;
   }
+  llPlaceGenerator(id, col);
   // rebuild collision
   Dr = new Go();
   Dr.fromGraphNode(col);
@@ -294,9 +295,6 @@ function llRenderMapPicker() {
   const css = document.createElement('style');
   css.textContent = '#llMaps{margin:0 0 12px}#llMaps .llChip{font-size:14px}.llMapDesc{font-size:13px;opacity:.7;margin-top:4px}';
   document.head.appendChild(css);
-  let saved = 'outpost';
-  try { saved = localStorage.getItem(LLMAP_KEY) || 'outpost'; } catch {}
-  llSetMap(saved);
 })();
 
 window.__game.setMap = llSetMap;

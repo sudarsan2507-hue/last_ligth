@@ -22,4 +22,10 @@ function llWarmup() {
     console.warn('warmup skipped', e);
   }
 }
+{
+  let saved = 'outpost';
+  try { saved = localStorage.getItem(LLMAP_KEY) || 'outpost'; } catch {}
+  llSetMap(saved);
+}
 llWarmup();
+llReady = true;
