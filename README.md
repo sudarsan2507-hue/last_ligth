@@ -40,7 +40,7 @@ Last Light is a wave survival FPS built from scratch on three.js. There is no in
 - **Light and dark.** Your flashlight helps drones find you. Flares (G) pull them away. A generator powers the lamps and radar; if it falls, crouch beside it to repair it.
 - **Progression.** XP and levels, perks and weapon finishes that unlock as you level, rotating challenges, combo multipliers and kill-streak rewards.
 
-The four guns use free CC0 models from Quaternius's Ultimate Gun Pack (see Credits). `scripts/pack-guns.mjs` splits each model into its parts (stock, receiver, barrel, optic, magazine, bolt) so reloads, bolt cycling and the menu's assembly preview move real pieces; the hands, scope and any missing moving parts are built in code. Game code added on top of the bundle lives in `src/ext/` (see its README).
+The four guns use free CC0 models from Quaternius's Ultimate Gun Pack (see Credits). `scripts/pack-guns.mjs` splits each model into its parts (stock, receiver, barrel, optic, magazine, bolt) so reloads, bolt cycling and the menu's assembly preview move real pieces. The packer also smooths normals with a crease angle, adds box-projected UVs and an edge-wear factor, and the game layers generated brushed-metal and stippled-polymer detail maps over them; the hands, scope and any missing moving parts are built in code. Game code added on top of the bundle lives in `src/ext/` (see its README).
 
 ## Features
 

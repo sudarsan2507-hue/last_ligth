@@ -90,6 +90,45 @@ const nearest = (list, p) => list.reduce((best, c) => {
   return !best || d < best.d ? { c, d } : best;
 }, null).c;
 
+
+// Smooth normals with a crease angle (round surfaces stay smooth, hard edges stay crisp),
+// box-projected UVs in meters for the detail textures, and an edge-wear factor per vertex
+// (how far a vertex's neighbouring faces turn away from each other).
+function llShade(trisByMat) {
+  const CREASE = Math.cos((38 * Math.PI) / 180), key = (p) => p.map((v) => Math.round(v * 2e4)).join();
+  const faces = [];
+  for (const [mat, pts] of Object.entries(trisByMat)) for (let i = 0; i < pts.length; i += 3) {
+    const [A, B, C] = [pts[i], pts[i + 1], pts[i + 2]];
+    const e1 = [0, 1, 2].map((k) => B[k] - A[k]), e2 = [0, 1, 2].map((k) => C[k] - A[k]);
+    const c = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    const len = Math.hypot(...c) || 1e-12;
+    faces.push({ mat, i, v: [A, B, C], n: c.map((x) => x / len), area: len / 2 });
+  }
+  const byPos = new Map();
+  for (const f of faces) for (const v of f.v) { const k = key(v); if (!byPos.has(k)) byPos.set(k, []); byPos.get(k).push(f); }
+  const out = {};
+  for (const [mat, pts] of Object.entries(trisByMat)) out[mat] = { n: new Array(pts.length), uv: new Array(pts.length), w: new Array(pts.length) };
+  for (const f of faces) {
+    const ax = f.n.map(Math.abs), dom = ax[0] > ax[1] && ax[0] > ax[2] ? 0 : ax[1] > ax[2] ? 1 : 2;
+    const [ua, va] = dom === 0 ? [2, 1] : dom === 1 ? [0, 2] : [0, 1];
+    f.v.forEach((v, j) => {
+      const adj = byPos.get(key(v));
+      const sm = [0, 0, 0], all = [0, 0, 0];
+      for (const g of adj) {
+        const d = g.n[0] * f.n[0] + g.n[1] * f.n[1] + g.n[2] * f.n[2];
+        for (let k = 0; k < 3; k++) { all[k] += g.n[k] * g.area; if (d > CREASE) sm[k] += g.n[k] * g.area; }
+      }
+      const sl = Math.hypot(...sm) || 1, al = Math.hypot(...all) || 1;
+      const o = out[f.mat], idx = f.i + j;
+      o.n[idx] = sm.map((x) => x / sl);
+      const turn = 1 - (all[0] * f.n[0] + all[1] * f.n[1] + all[2] * f.n[2]) / al;
+      o.w[idx] = Math.min(1, turn * 4);
+      o.uv[idx] = [v[ua] * 8, v[va] * 8]; // one texture tile per 12.5 cm
+    });
+  }
+  return out;
+}
+
 const out = {}, debug = {};
 for (const [id, g] of Object.entries(GUNS)) {
   const { V, F, mats } = loadObj(g.file);
@@ -122,11 +161,17 @@ for (const [id, g] of Object.entries(GUNS)) {
     const pv = [0, 1, 2].map((a) => (P.lo[a] + P.hi[a]) / 2);
     if (name === 'mag') pv[1] = P.hi[1];
     const ext = Math.max(...[0, 1, 2].map((a) => Math.max(Math.abs(P.lo[a] - pv[a]), Math.abs(P.hi[a] - pv[a])))) * 1.001;
-    const geo = {};
+    const geo = {}, shade = llShade(P.tris);
     for (const [mat, pts] of Object.entries(P.tris)) {
-      const a = new Int16Array(pts.length * 3);
-      pts.forEach((p, i) => { for (let k = 0; k < 3; k++) a[i * 3 + k] = Math.round(((p[k] - pv[k]) / ext) * 32767); });
-      geo[mat] = Buffer.from(a.buffer).toString('base64');
+      const a = new Int16Array(pts.length * 3), n = new Int8Array(pts.length * 3), u = new Int16Array(pts.length * 2), w = new Uint8Array(pts.length);
+      const S = shade[mat];
+      pts.forEach((p, i) => {
+        for (let k = 0; k < 3; k++) { a[i * 3 + k] = Math.round(((p[k] - pv[k]) / ext) * 32767); n[i * 3 + k] = Math.round(S.n[i][k] * 127); }
+        u[i * 2] = Math.round(S.uv[i][0] * 1000); u[i * 2 + 1] = Math.round(S.uv[i][1] * 1000);
+        w[i] = Math.round(S.w[i] * 255);
+      });
+      const b64 = (x) => Buffer.from(x.buffer).toString('base64');
+      geo[mat] = { p: b64(a), n: b64(n), u: b64(u), w: b64(w) };
       gun.mats[mat] = mats[mat];
     }
     gun.parts[name] = { at: pv.map((v) => +v.toFixed(5)), q: +(ext / 32767).toExponential(6), geo };

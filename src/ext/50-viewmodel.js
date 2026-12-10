@@ -190,38 +190,81 @@ function vmDmr() {
 // Each model arrives already split into parts, so the same animations and assembly preview work.
 const VM_BufferGeometry = Object.getPrototypeOf(Ke);
 const VM_Attr = new Ke(1, 1, 1).getAttribute('position').constructor;
-const VM_OLIVE = new ot({ color: 0x4b5237, metalness: 0, roughness: 0.85 });
+// Detail textures made on a canvas: a height field turned into a normal map plus a roughness map.
+// Metal gets fine brushed streaks and scratches; polymer gets a stippled grip texture.
+function vmDetailMaps(kind) {
+  const N = 256, rnd = Ms(kind === 'metal' ? 3 : 9), h = new Float32Array(N * N), r = new Float32Array(N * N);
+  const add = (x, y, v) => { x = ((x % N) + N) % N; y = ((y % N) + N) % N; h[y * N + x] += v; };
+  if (kind === 'metal') {
+    for (let y = 0; y < N; y++) { const s = rnd() * 0.25; for (let x = 0; x < N; x++) { h[y * N + x] = s + rnd() * 0.05; r[y * N + x] = 0.5 + s; } }
+    for (let i = 0; i < 35; i++) { // scratches
+      let x = rnd() * N, y = rnd() * N; const a = rnd() * 6.28, len = 10 + rnd() * 60;
+      for (let t = 0; t < len; t++) { add(x | 0, y | 0, -0.3); r[(((y | 0) % N + N) % N) * N + (((x | 0) % N + N) % N)] = 0.3; x += Math.cos(a); y += Math.sin(a); }
+    }
+  } else {
+    for (let i = 0; i < N * N; i++) { h[i] = rnd() * 0.15; r[i] = 0.75 + rnd() * 0.2; }
+    for (let i = 0; i < 2600; i++) { // stipple bumps
+      const cx = rnd() * N, cy = rnd() * N, rad = 1.5 + rnd() * 2;
+      for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) { const d = Math.hypot(x, y) / rad; if (d < 1) add((cx + x) | 0, (cy + y) | 0, (1 - d * d) * 0.7); }
+    }
+  }
+  const mk = (fill) => { const c = document.createElement('canvas'); c.width = c.height = N; const ctx = c.getContext('2d'), img = ctx.createImageData(N, N); fill(img.data); ctx.putImageData(img, 0, 0); const t = new cr(c); t.wrapS = t.wrapT = jr; t.anisotropy = 4; return t; };
+  const nrm = mk((d) => {
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const H = (xx, yy) => h[((yy + N) % N) * N + ((xx + N) % N)];
+      const dx = (H(x + 1, y) - H(x - 1, y)) * 2, dy = (H(x, y + 1) - H(x, y - 1)) * 2, l = Math.hypot(dx, dy, 1), o = (y * N + x) * 4;
+      d[o] = (-dx / l * 0.5 + 0.5) * 255; d[o + 1] = (dy / l * 0.5 + 0.5) * 255; d[o + 2] = (1 / l * 0.5 + 0.5) * 255; d[o + 3] = 255;
+    }
+  });
+  const rough = mk((d) => { for (let i = 0; i < N * N; i++) { const v = Math.max(0, Math.min(1, r[i])) * 255; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; } });
+  return { nrm, rough };
+}
+const VM_DETAIL = { metal: vmDetailMaps('metal'), polymer: vmDetailMaps('polymer') };
+function vmGunMat(color, kind, metalness, roughness, wear) {
+  const D = VM_DETAIL[kind];
+  const m = new ot({ color, metalness, roughness, normalMap: D.nrm, roughnessMap: D.rough, vertexColors: true });
+  m.normalScale.set(kind === 'metal' ? 0.18 : 0.22, kind === 'metal' ? 0.18 : 0.22);
+  m.userData.wear = wear;
+  return m;
+}
+const VM_OLIVE = vmGunMat(0x56603f, 'polymer', 0, 1, 0.35);
 const VM_MODEL_MAT = {
-  Main: new ot({ color: 0x30353b, metalness: 0.55, roughness: 0.42 }),
-  MainDark: new ot({ color: 0x1f2125, metalness: 0.08, roughness: 0.68 }),
-  MainLight: new ot({ color: 0x454c53, metalness: 0.72, roughness: 0.34 }),
-  Black: new ot({ color: 0x212226, metalness: 0.08, roughness: 0.66 }),
-  DarkMetal: new ot({ color: 0x33373c, metalness: 0.8, roughness: 0.38 }),
-  Metal: new ot({ color: 0x50565d, metalness: 0.82, roughness: 0.3 }),
-  Grey: new ot({ color: 0x5d6369, metalness: 0.85, roughness: 0.28 }),
+  Main: vmGunMat(0x2e3338, 'metal', 0.55, 0.95, 1),        // anodised receiver
+  MainDark: vmGunMat(0x1c1e21, 'polymer', 0.05, 1, 0.35),  // polymer furniture
+  MainLight: vmGunMat(0x464c52, 'metal', 0.7, 0.85, 1),
+  Black: vmGunMat(0x1f2023, 'polymer', 0.05, 1, 0.35),
+  DarkMetal: vmGunMat(0x2f3338, 'metal', 0.7, 0.9, 1),
+  Metal: vmGunMat(0x4d535a, 'metal', 0.8, 0.75, 1),
+  Grey: vmGunMat(0x5a6067, 'metal', 0.8, 0.7, 1),
   Green: VM_OLIVE,
   Glass: VM_MAT.lens,
 };
+const VM_TAN = vmGunMat(0x7a6a50, 'polymer', 0, 1, 0.35);
 const VM_GEO_CACHE = {};
-function vmModelGeo(key, b64, q) {
+const vmB64 = (b64) => { const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8.buffer; };
+function vmModelGeo(key, g, q, wear) {
   if (VM_GEO_CACHE[key]) return VM_GEO_CACHE[key];
-  const bin = atob(b64), u8 = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-  const i16 = new Int16Array(u8.buffer), f = new Float32Array(i16.length);
-  for (let i = 0; i < i16.length; i++) f[i] = i16[i] * q;
-  const g = new VM_BufferGeometry();
-  g.setAttribute('position', new VM_Attr(f, 3));
-  g.computeVertexNormals(); // flat shading: triangles are not indexed
-  g.computeBoundingSphere();
-  return (VM_GEO_CACHE[key] = g);
+  const P = new Int16Array(vmB64(g.p)), Nn8 = new Int8Array(vmB64(g.n)), U = new Int16Array(vmB64(g.u)), W = new Uint8Array(vmB64(g.w));
+  const pos = new Float32Array(P.length), nor = new Float32Array(P.length), uv = new Float32Array(U.length), col = new Float32Array(P.length);
+  for (let i = 0; i < P.length; i++) { pos[i] = P[i] * q; nor[i] = Nn8[i] / 127; }
+  for (let i = 0; i < U.length; i++) uv[i] = U[i] / 1000;
+  for (let i = 0; i < W.length; i++) { const c = 0.88 + (W[i] / 255) * 0.6 * wear; col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = c; } // lighter worn edges
+  const geo = new VM_BufferGeometry();
+  geo.setAttribute('position', new VM_Attr(pos, 3));
+  geo.setAttribute('normal', new VM_Attr(nor, 3));
+  geo.setAttribute('uv', new VM_Attr(uv, 2));
+  geo.setAttribute('color', new VM_Attr(col, 3));
+  geo.computeBoundingSphere();
+  return (VM_GEO_CACHE[key] = geo);
 }
 function vmModel(id, kind, opts = {}) {
   const D = VM_MODELS[id], root = new cn(), P = {}, M = VM_MAT;
   for (const [name, part] of Object.entries(D.parts)) {
     const grp = P[name] = vmSub(root, name, ...part.at);
-    for (const [mat, b64] of Object.entries(part.geo)) {
+    for (const [mat, g] of Object.entries(part.geo)) {
       const m = (opts.tint && opts.tint[name] && opts.tint[name][mat]) || VM_MODEL_MAT[mat] || M.steel;
-      grp.add(new Ne(vmModelGeo(id + '/' + name + '/' + mat, b64, part.q), m));
+      const wear = m.userData.wear ?? 0.5;
+      grp.add(new Ne(vmModelGeo(id + '/' + name + '/' + mat + '/' + wear, g, part.q, wear), m));
     }
   }
   if (!P.mag && D.magBox) { // model has no detachable magazine: add a box mag
@@ -237,7 +280,7 @@ function vmModel(id, kind, opts = {}) {
   return { root, parts: P, grip: D.grip, fore: D.fore, magPos: P.mag.position.toArray(), muzzle: D.muzzle, sightY: D.sightY, kind };
 }
 function vmWardenModel() {
-  const tan = { Main: VM_MAT.polymerTan, MainDark: VM_MAT.polymerTan };
+  const tan = { Main: VM_TAN, MainDark: VM_TAN };
   const g = vmModel('warden', 'semi', { tint: { stock: tan } });
   const M = VM_MAT, O = g.parts.optic; // scope on the rail, its axis on the sight line
   const o = O.position, y = 0.066 - o.y, z = (v) => v - o.z;
