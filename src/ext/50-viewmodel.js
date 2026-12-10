@@ -188,11 +188,11 @@ function vmDmr() {
 
 const VM_GUNS = {
   carbine: { slot: 'ar', name: 'VK-12 Carbine', role: 'Full auto · balanced', build: vmCarbine,
-    stats: {} },
+    stats: { NAME: 'VK-12 CARBINE' } },
   smg: { slot: 'ar', name: 'Rook SMG', role: 'Full auto · fast, short range', build: vmSmg,
     stats: { NAME: 'ROOK SMG', RATE: 15, DAMAGE: 15, CLIP: 36, AMMO: 180, RELOAD_TIME: 1.45, FALLOFF: [16, 40, 0.5], SPREAD_BASE: 0.004, SPREAD_PER_SHOT: 0.0022, SPREAD_MAX: 0.028, ADS_SPREAD_MULT: 0.45, RANGE: 120 } },
   longbow: { slot: 'sniper', name: 'Longbow Bolt Rifle', role: 'Bolt action · one shot, one kill', build: vmBoltRifle,
-    stats: {} },
+    stats: { NAME: 'LONGBOW' } },
   warden: { slot: 'sniper', name: 'Warden DMR', role: 'Semi auto · quick follow-up shots', build: vmDmr,
     stats: { NAME: 'WARDEN DMR', ADS_FOV: 30, RATE: 4, SHOT_TIME: 0.24, DAMAGE: 68, WEAK_MULT: 2.2, CLIP: 10, AMMO: 50, RELOAD_TIME: 2.0, SWAY: 0.002, SPREAD_BASE: 0.03, SPREAD_MAX: 0.04 } },
 };
