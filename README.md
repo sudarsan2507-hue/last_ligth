@@ -41,7 +41,7 @@ Last Light is a wave survival FPS built from scratch on three.js. There is no in
 - **Light and dark.** Your flashlight helps drones find you. Flares (G) pull them away. A generator powers the lamps and radar; if it falls, crouch beside it to repair it.
 - **Progression.** XP and levels, perks and weapon finishes that unlock as you level, rotating challenges, combo multipliers and kill-streak rewards.
 
-The four guns use free CC0 models from Quaternius's Ultimate Gun Pack (see Credits). `scripts/pack-guns.mjs` splits each model into its parts (stock, receiver, barrel, optic, magazine, bolt) so reloads, bolt cycling and the menu's assembly preview move real pieces. The packer also smooths normals with a crease angle, adds box-projected UVs and an edge-wear factor, and the game layers generated brushed-metal and stippled-polymer detail maps over them; the hands, scope and any missing moving parts are built in code. Game code added on top of the bundle lives in `src/ext/` (see its README).
+The four guns and the gloved first-person hands are original models built in Blender for this game. `blender/build.py` models them from Python (receivers, rails, M-LOK handguards, muzzle devices, optics, magazines, bolts, and hands posed on the grip and handguard), bakes procedural materials into PBR maps (base colour, normal, and occlusion/roughness/metal) and exports GLB files to `models/`. Each gun keeps its parts separate so reloads, bolt cycling and the menu's assembly preview still move real pieces. `src/ext/47-glb.js` loads them; the older Quaternius-based guns and code-built hands stay as a fallback while they stream in. Game code added on top of the bundle lives in `src/ext/` (see its README).
 
 ## Features
 
@@ -187,11 +187,13 @@ If WebGL 2 is not available, the page tells you so instead of showing a black sc
 - [Rajdhani](https://fonts.google.com/specimen/Rajdhani) typeface by Indian Type Foundry (OFL)
 
 **Art**
-- Gun models: [Ultimate Gun Pack](https://quaternius.com/packs/ultimategun.html) by [Quaternius](https://quaternius.com), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Sources in `assets/models/quaternius-guns/`.
+- Guns, gloved hands and sleeves: original models made in [Blender](https://www.blender.org) for Last Ligth (scripts in `blender/`, baked textures in `models/`), released with the game under Apache 2.0.
+- Fallback gun models: [Ultimate Gun Pack](https://quaternius.com/packs/ultimategun.html) by [Quaternius](https://quaternius.com), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Sources in `assets/models/quaternius-guns/`.
 
 - Ground textures: forest_leaves_04, gravel_concrete, snow_02 and aerial_sand from [Poly Haven](https://polyhaven.com) (CC0), resized to 512 px in `tex/`.
 
 **Tooling**
+- [Blender](https://www.blender.org) 5.3 (run headless through the `bpy` Python module) for modelling and texture baking
 - [esbuild](https://esbuild.github.io) for bundling and [Playwright](https://playwright.dev) for headless playtests
 - Gameplay, feel, AI and camera work were guided by the *awesome-gamedev-agent-skills* set (fps-shooter, game-feel, game-ai, camera-systems, threejs-scene-setup, threejs-materials-lighting)
 - Bug hunts with *Claude-BugHunter* (hunt-business-logic, hunt-dom)
