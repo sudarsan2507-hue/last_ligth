@@ -296,13 +296,13 @@ function vmWardenModel() {
 const vmTry = (fn, fallback) => () => { try { return fn(); } catch (e) { console.warn('gun model failed', e); return fallback(); } };
 
 const VM_GUNS = {
-  carbine: { slot: 'ar', name: 'VK-12 Carbine', role: 'Full auto · balanced', build: vmTry(() => vmModel('carbine', 'auto'), vmCarbine),
+  carbine: { slot: 'ar', name: 'VK-12 Carbine', role: 'Full auto · balanced', build: vmTry(() => vmGlbGun('carbine') || vmModel('carbine', 'auto'), vmCarbine),
     stats: { NAME: 'VK-12 CARBINE' } },
-  smg: { slot: 'ar', name: 'Rook SMG', role: 'Full auto · fast, short range', build: vmTry(() => vmModel('smg', 'auto'), vmSmg),
+  smg: { slot: 'ar', name: 'Rook SMG', role: 'Full auto · fast, short range', build: vmTry(() => vmGlbGun('smg') || vmModel('smg', 'auto'), vmSmg),
     stats: { NAME: 'ROOK SMG', RATE: 15, DAMAGE: 15, CLIP: 36, AMMO: 180, RELOAD_TIME: 1.45, FALLOFF: [16, 40, 0.5], SPREAD_BASE: 0.004, SPREAD_PER_SHOT: 0.0022, SPREAD_MAX: 0.028, ADS_SPREAD_MULT: 0.45, RANGE: 120 } },
-  longbow: { slot: 'sniper', name: 'Longbow Bolt Rifle', role: 'Bolt action · one shot, one kill', build: vmTry(() => vmModel('longbow', 'bolt'), vmBoltRifle),
+  longbow: { slot: 'sniper', name: 'Longbow Bolt Rifle', role: 'Bolt action · one shot, one kill', build: vmTry(() => vmGlbGun('longbow') || vmModel('longbow', 'bolt'), vmBoltRifle),
     stats: { NAME: 'LONGBOW' } },
-  warden: { slot: 'sniper', name: 'Warden DMR', role: 'Semi auto · quick follow-up shots', build: vmTry(vmWardenModel, vmDmr),
+  warden: { slot: 'sniper', name: 'Warden DMR', role: 'Semi auto · quick follow-up shots', build: vmTry(() => vmGlbGun('warden') || vmWardenModel(), vmDmr),
     stats: { NAME: 'WARDEN DMR', ADS_FOV: 30, RATE: 4, SHOT_TIME: 0.24, DAMAGE: 68, WEAK_MULT: 2.2, CLIP: 10, AMMO: 50, RELOAD_TIME: 2.0, SWAY: 0.002, SPREAD_BASE: 0.03, SPREAD_MAX: 0.04 } },
 };
 // keep the stock values so switching back restores them
@@ -350,6 +350,8 @@ function vmHandMesh(h, glove, pad) {
   if (pad.length) h.add(new Ne(vmMerge(pad), VM_MAT.knuckle));
 }
 function vmRightHand() {
+  const gh = vmGlbHands();
+  if (gh) { const h = new cn(); h.add(gh.R); h.userData.wrist = gh.wristR; h.userData.s = 1; return h; }
   const h = new cn(), G = [], K = [];
   vmBlob(G, [0.018, 0.05, 0.03], [0.028, -0.004, 0.008]);            // palm / back of the hand
   vmCap(G, 0.015, 0.03, [0.012, 0.043, 0.022], 'x');                 // web over the top of the grip
@@ -368,6 +370,8 @@ function vmRightHand() {
   return h;
 }
 function vmLeftHand() {
+  const gh = vmGlbHands();
+  if (gh) { const h = new cn(); h.add(gh.L); h.userData.wrist = gh.wristL; h.userData.s = 1; return h; }
   const h = new cn(), G = [], K = [];
   vmBlob(G, [0.032, 0.013, 0.05], [-0.004, -0.017, 0.006]);          // palm under the handguard
   for (let i = 0; i < 4; i++) {                                      // fingers curling up the left side
@@ -385,6 +389,13 @@ function vmLeftHand() {
 }
 function vmForearm() {
   const M = VM_MAT, g = new cn();
+  const gh = vmGlbHands();
+  if (gh) { // Blender sleeve, 1 m long along +z; stretched to reach the elbow
+    g.add(new cn());
+    const s = new cn(); s.add(gh.sleeve); gh.sleeve.position.set(0, 0, 0); g.add(s);
+    g.userData.glb = true;
+    return g;
+  }
   vmPart(g, vC(0.034, 0.04, 16, 0.036), M.cuff, 0, 0, 0.02, Math.PI / 2);
   vmPart(g, vC(0.038, 1, 16, 0.05), M.sleeve, 0, 0, 0.5, Math.PI / 2, 0, 0, 'sleeve');
   return g;
@@ -394,8 +405,8 @@ function vmAimForearm(arm, wristLocal, elbowLocal) {
   // positions are in gun-root space; arm is a child of the gun root
   arm.position.copy(wristLocal);
   const len = wristLocal.distanceTo(elbowLocal);
-  arm.children[1].scale.y = len;
-  arm.children[1].position.z = len / 2;
+  if (arm.userData.glb) arm.children[1].scale.set(1, 1, len);
+  else { arm.children[1].scale.y = len; arm.children[1].position.z = len / 2; }
   arm.parent.updateWorldMatrix(true, false);
   arm.lookAt(elbowLocal.clone().applyMatrix4(arm.parent.matrixWorld));
 }
@@ -443,7 +454,7 @@ function vmPoseHands(r, reloadK, boltK) {
   const grip = vmV(g.grip);
   r.R.position.copy(grip);
   r.R.rotation.set(-0.32, 0, 0);
-  r.R.scale.setScalar(1.45);
+  r.R.scale.setScalar(r.R.userData.s || 1.45);
   if (boltK > 0 && g.parts.carrier) {
     const c = g.parts.carrier.position;
     r.R.position.lerp(it(c.x + 0.075, c.y - 0.03, c.z + 0.045), boltK);
@@ -585,6 +596,12 @@ vmApplyLoadout();
 window.__game.vm = VMS;
 window.__game.loadout = VM_LOAD;
 window.__game.setGun = (slot, id) => { VM_LOAD[slot] = id; vmApplyLoadout(); };
+// Blender models stream in after start-up; swap them in as each one arrives
+window.__game.onModels = (tag) => {
+  if (tag === 'hands' || VM_LOAD.ar === tag || VM_LOAD.sniper === tag) vmApplyLoadout();
+  if (VMP.id && (tag === VMP.id || tag === 'hands') && !ge('menu').classList.contains('hide')) vmPreviewShow(VMP.id);
+};
+for (const t of ['hands', VM_LOAD.ar, VM_LOAD.sniper, ...Object.keys(VM_GUNS)]) vmGlbLoad(t).then(() => window.__game.onModels(t), () => {});
 
 // ---- loadout picker with an assembly preview ----
 const VM_ORDER = ['lower', 'upper', 'carrier', 'charging', 'barrel', 'handguard', 'stock', 'optic', 'mag'];
@@ -612,6 +629,7 @@ function vmPreviewShow(id) {
   if (VMP.gun) VMP.scene.remove(VMP.gun.root);
   const gun = VM_GUNS[id].build();
   gun.root.position.set(0, 0, 0.12);
+  if (gun.glb) gun.root.scale.setScalar(1.25); // the Blender guns are true to size, a bit smaller than the old ones
   for (const [name, o] of Object.entries(gun.parts)) o.userData.home = { p: o.position.clone(), r: o.rotation.clone() };
   VMP.scene.add(gun.root);
   VMP.gun = gun; VMP.id = id; VMP.t0 = performance.now(); VMP.snapped = new Set();

@@ -33,6 +33,10 @@ await page.goto(`http://localhost:${port}/`);
 await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 60000 });
 const label = await page.textContent('#play');
 
+// the Blender-made guns and hands stream in and replace the fallback models
+await page.waitForFunction(() => { const r = window.__game.vm.rigs; return r.ar && r.ar.gun.glb && r.sniper && r.sniper.gun.glb; }, null, { timeout: 60000 })
+  .catch(() => errors.push('Blender gun models did not load'));
+
 // Lumen Rush: start a match, run a few seconds of play and check the bots are flying
 await page.evaluate(() => { window.__freeze = true; });
 await page.click('#lrPlay');
@@ -46,4 +50,4 @@ if (errors.length) {
   console.error('Page errors:\n' + errors.join('\n'));
   process.exit(1);
 }
-console.log(`Game loaded, play button says "${label.trim()}", Lumen Rush ran with ${rush.bots} bots`);
+console.log(`Game loaded with the Blender guns, play button says "${label.trim()}", Lumen Rush ran with ${rush.bots} bots`);
