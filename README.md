@@ -35,6 +35,7 @@ Last Light is a wave survival FPS built from scratch on three.js. There is no in
 
 - **Four guns, two slots.** VK-12 Carbine or Rook SMG as your primary, Longbow bolt rifle or Warden DMR as your secondary. Pick them on the menu and watch each one assemble part by part.
 - **Guns with working parts.** Gloved hands on the grip and handguard, a bolt carrier that cycles with each shot, ejected casings, magazine swaps on reload, a working bolt on the Longbow, and an inspect animation (T).
+- **Gunfeel.** Layered gun audio (mechanical click, crack, thump, body, and an echo tail that changes with the map), casing tinkles, reload and bolt foley, animated hitmarkers with headshot and kill variants, damage numbers, a spring-driven viewmodel kick with an FOV punch, bullet holes and dust puffs, and drones that get shoved by hits.
 - **Movement.** Sprint without a meter, dash (E, once in the air too), climb ledges (Space), and slide downhill to pick up speed.
 - **Four maps, four environments.** Ruined Outpost (storm-soaked forest with rain and lightning), Relay Yard (smoggy industrial yard with smokestacks on the skyline), Frozen Sawmill (snowfall and frosted pines) and Oasis Quarry (desert with cacti and mesas). Each has its own sky, fog, light, ground, weather, cover and wave mix.
 - **Light and dark.** Your flashlight helps drones find you. Flares (G) pull them away. A generator powers the lamps and radar; if it falls, crouch beside it to repair it.
