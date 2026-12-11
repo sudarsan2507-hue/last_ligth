@@ -10,7 +10,9 @@ const LLMAPS = {
   sawmill: { name: 'Frozen Sawmill', desc: 'Snowbound log lanes, open sheds and a walkable roof. Kamikazes love it' },
   quarry: { name: 'Oasis Quarry', desc: 'Desert rock ring around a flooded pit. Water slows you; ledges are gold' },
 };
-const LLM_STATE = { id: 'outpost', stash: null, group: null, lamps: [], pickupHome: null, spawn: [0, 22], water: null };
+const LLM_STATE = { id: 'outpost', stash: null, group: null, vis: null, lamps: [], pickupHome: null, spawn: [0, 22], water: null };
+// builders by map id; other ext files can register more (hidden maps stay out of the picker)
+const LLMAP_BUILD = {};
 
 // collect the outpost's lamps (light + glow sprite) once
 for (const o of jt.children) {
@@ -196,11 +198,14 @@ function llBuildQuarry(g) {
   return { spawn: [0, 30], lamps: [[-10, 12], [12, -10], [0, -16]], pickups: [[-4, 12], [-13, -4], [15, 6], [-7, -15], [5, -12], [-15, 8]], bounds: 110, extra: 'heavy', water: 9.5 };
 }
 
+Object.assign(LLMAP_BUILD, { ridge: llBuildRidge, sawmill: llBuildSawmill, quarry: llBuildQuarry });
+
 function llSetMap(id) {
   if (!LLMAPS[id]) id = 'outpost';
   const S = LLM_STATE;
   const col = Dn.colliders;
   if (S.water) { jt.remove(S.water.mesh); }
+  if (S.vis) { jt.remove(S.vis); S.vis = null; }
   // put the outpost back first
   if (S.group) { col.remove(S.group); S.group = null; }
   if (S.stash) { while (S.stash.children.length) col.add(S.stash.children[0]); S.stash = null; }
@@ -210,10 +215,13 @@ function llSetMap(id) {
     S.stash = new cn();
     while (col.children.length) S.stash.add(col.children[0]);
     const g = new cn();
-    cfg = ({ ridge: llBuildRidge, sawmill: llBuildSawmill, quarry: llBuildQuarry })[id](g);
+    cfg = LLMAP_BUILD[id](g);
     // the water plane must not collide; keep it outside the collision group
-    const water = g.children.find((c) => c.userData.noCollide);
+    const water = cfg.water ? g.children.find((c) => c.userData.noCollide) : null;
     if (water) { g.remove(water); S.water = { mesh: water, r: cfg.water }; }
+    // other visual-only pieces (glow strips, beacons) go in their own group
+    const vis = g.children.filter((c) => c.userData.noCollide);
+    if (vis.length) { S.vis = new cn(); vis.forEach((c) => S.vis.add(c)); jt.add(S.vis); }
     col.add(g);
     S.group = g;
   }
@@ -230,8 +238,8 @@ function llSetMap(id) {
     if (l.glow) l.glow.position.copy(l.light.position);
   });
   Dl.forEach((p, i) => {
-    const [x, z] = cfg.pickups[i % cfg.pickups.length];
-    p.g.position.set(x, It(x, z) + 0.6, z);
+    const [x, z, h] = cfg.pickups[i % cfg.pickups.length];
+    p.g.position.set(x, (h != null ? It(0, 0) + h : It(x, z)) + 0.6, z);
     p.base = p.g.position.y;
   });
   if (id !== 'outpost') for (const [x, z] of cfg.lamps) {
@@ -242,7 +250,7 @@ function llSetMap(id) {
   S.extra = cfg.extra || null;
   S.id = id;
   window.llBounds = cfg.bounds;
-  try { localStorage.setItem(LLMAP_KEY, id); } catch {}
+  if (!LLMAPS[id].hidden) try { localStorage.setItem(LLMAP_KEY, id); } catch {}
   llBiomeApply(id);
   try { $n.compile(jt, Me); } catch {}
   llRenderMapPicker();
@@ -286,9 +294,9 @@ function llRenderMapPicker() {
     play.insertAdjacentHTML('beforebegin', '<div id="llMaps"></div>');
     el = ge('llMaps');
   }
-  el.innerHTML = Object.entries(LLMAPS).map(([id, m]) =>
+  el.innerHTML = Object.entries(LLMAPS).filter(([, m]) => !m.hidden).map(([id, m]) =>
     `<button class="llChip${LLM_STATE.id === id ? ' on' : ''}" data-map="${id}" title="${m.desc}">${m.name}</button>`).join('') +
-    `<div class="llMapDesc">${LLMAPS[LLM_STATE.id].desc}</div>`;
+    `<div class="llMapDesc">${LLMAPS[LLM_STATE.id].hidden ? '' : LLMAPS[LLM_STATE.id].desc}</div>`;
   el.querySelectorAll('[data-map]').forEach((b) => b.addEventListener('click', () => llSetMap(b.dataset.map)));
 }
 

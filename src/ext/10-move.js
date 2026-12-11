@@ -29,7 +29,7 @@ function llBasis() {
 addEventListener('keydown', (e) => {
   if (A.mode !== 'play' || e.repeat) return;
   if (e.code === 'Space') LLM.jumpBuf = 0.16;
-  if (e.code === 'KeyE' || e.code === 'KeyV') llDash();
+  if (e.code === 'KeyE' || (e.code === 'KeyV' && !A.rush)) llDash();
 });
 
 function llDash() {
@@ -137,6 +137,7 @@ function llMove(dt) {
   // grab ledges automatically when pushing into them mid-air
   if (!Z.onFloor && fn.KeyW && Z.vel.y < 3 && !LLM.mantle) llTryMantle();
   Z.sprinting = sprint && moving;
+  if (A.rush) lrJet(dt);
 }
 
 // Replaces the bundle's per-substep physics function (VM).

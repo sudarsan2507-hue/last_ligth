@@ -45,8 +45,18 @@ const LLB = {
     k: [0, 0.9], fog: 0.55, sun: 1.25, hemi: 1, grass: false, trees: false, rocks: 0xb08a62,
     ground: 'sand', groundRough: 1, weather: 'dust', props: 'desert',
   },
+  // Lumen Rush arena: violet dusk over bare gravel, no trees in the way of jetpacks
+  rift: {
+    pal: {
+      fog: [0x3c3254, 0x2c2444, 0x120e1c], top: [0x1e1a3c, 0x161234, 0x06050f], hor: [0x8a5278, 0x6a3a64, 0x1a1020],
+      low: [0x2c2436, 0x1e1828, 0x0a080e], hemiS: [0xa89cd8, 0x8a80b8, 0x2a2848], hemiG: [0x403446, 0x2e2436, 0x0e0c12],
+      sunC: [0xffb8a0, 0xff9480, 0x6070c0],
+    },
+    k: [0.35, 0.35], fog: 0.7, sun: 0.85, hemi: 1.35, grass: false, trees: false, rocks: 0x5a5068,
+    ground: 'gravel', groundRough: 0.9, weather: 'none',
+  },
 };
-const LLB_FOR_MAP = { outpost: 'storm', ridge: 'yard', sawmill: 'snow', quarry: 'desert' };
+const LLB_FOR_MAP = { outpost: 'storm', ridge: 'yard', sawmill: 'snow', quarry: 'desert', spire: 'rift' };
 for (const b of Object.values(LLB)) for (const k in b.pal) b.pal[k] = LLB_HEX(b.pal[k]);
 
 const LLB_STATE = {

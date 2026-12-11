@@ -56,6 +56,7 @@ The four guns use free CC0 models from Quaternius's Ultimate Gun Pack (see Credi
 - **Ammo crates** around the outpost to resupply between fights.
 - **Medals** for skill shots: Double Kill, Triple Kill, Fury Kill, Longshot and Slide Kill.
 - **Team Battle.** Ember vs Tide, friends against friends, first team to 20. Rifle headshots deal double damage and the sniper kills in one shot.
+- **Lumen Rush.** A jetpack free-for-all against 3, 5 or 7 bot pilots in the Lantern Spire, a vertical arena of floating light platforms around a beacon tower. Your lumen pack burns stored light: hold `Space` in the air to fly and it refills when you let go. Guns spawn in glowing crates, TWIN crates let you dual-wield, OVERBURN gives endless fuel, `V` is a melee strike, and respawns take 3 seconds. First to 15 kills, or the most kills after 5 minutes. Runs anywhere, including GitHub Pages.
 
 ### Feel and presentation
 - Weapon sway, recoil, muzzle flash and tracers.
@@ -80,6 +81,8 @@ The four guns use free CC0 models from Quaternius's Ultimate Gun Pack (see Credi
 | Right click | Aim down sights / scope |
 | `Shift` | Sprint |
 | `Space` | Jump (slide-jump while sliding) |
+| `Space` (hold, in the air) | Jetpack (Lumen Rush) |
+| `V` / middle click | Melee strike (Lumen Rush) |
 | `C` / `Ctrl` | Crouch, slide while sprinting |
 | `R` | Reload |
 | `F` | Flashlight |

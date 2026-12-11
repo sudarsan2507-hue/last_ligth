@@ -25,6 +25,7 @@ function llWarmup() {
 {
   let saved = 'outpost';
   try { saved = localStorage.getItem(LLMAP_KEY) || 'outpost'; } catch {}
+  if (!LLMAPS[saved] || LLMAPS[saved].hidden) saved = 'outpost';
   llSetMap(saved);
 }
 llWarmup();

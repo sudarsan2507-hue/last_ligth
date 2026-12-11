@@ -58,7 +58,7 @@ for (let i = 0; i < 4; i++) {
 }
 
 addEventListener('keydown', (e) => {
-  if (A.mode !== 'play' || A.pvp || e.repeat) return;
+  if (A.mode !== 'play' || A.pvp || A.rush || e.repeat) return;
   if (e.code === 'KeyG') llThrowFlare();
 });
 
@@ -174,7 +174,7 @@ function llDroneGenAttack(dt) {
 // called every frame from llFrame
 function llLightFrame(dt) {
   for (const b of LLL.beams) if (b.t > 0 && (b.t -= dt) <= 0) b.m.visible = false;
-  if (A.pvp) return;
+  if (A.pvp || A.rush) return;
   llTickFlares(dt);
   if (A.mode !== 'play') return;
 

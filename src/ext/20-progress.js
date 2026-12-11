@@ -139,6 +139,7 @@ function llOnKill(d, info) {
 }
 
 function llOnHurt(dmg) {
+  if (A.rush) return lrHurt(dmg);
   if (llPerk('plate')) dmg *= 0.8;
   LLR.waveHurt = true;
   if (dmg >= 8 && LLR.streak > 0) {
@@ -372,6 +373,7 @@ function llFrame(dt) {
   if (!llReady) return;
   llTick(dt);
   vmFrame(dt);
+  if (typeof lrFrame === 'function') lrFrame(dt);
   llBiomeFrame(dt);
   if (typeof llLightFrame === 'function') llLightFrame(dt);
 }

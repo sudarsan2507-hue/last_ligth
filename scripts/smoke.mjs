@@ -33,6 +33,12 @@ await page.goto(`http://localhost:${port}/`);
 await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 60000 });
 const label = await page.textContent('#play');
 
+// Lumen Rush: start a match, run a few seconds of play and check the bots are flying
+await page.evaluate(() => { window.__freeze = true; });
+await page.click('#lrPlay');
+const rush = await page.evaluate(() => { const G = window.__game; G.step(90, 1 / 30); return { mode: G.S.mode, bots: G.rush.bots.filter((b) => b.alive).length }; });
+if (rush.mode !== 'play' || rush.bots < 1) errors.push('Lumen Rush did not start: ' + JSON.stringify(rush));
+
 await browser.close();
 server.close();
 
@@ -40,4 +46,4 @@ if (errors.length) {
   console.error('Page errors:\n' + errors.join('\n'));
   process.exit(1);
 }
-console.log(`Game loaded, play button says "${label.trim()}"`);
+console.log(`Game loaded, play button says "${label.trim()}", Lumen Rush ran with ${rush.bots} bots`);
