@@ -8,6 +8,9 @@ fn = held keys, je = config, Dr = world octree, Dn = world, jt = scene, Me = cam
 Hooks patched into the bundle: `GM` (input) calls `llMove`, `VM` (physics) calls `llPhys`.
 Edit files here, run the inject script, then commit both.
 
+`38-vit.js` adds the **VIT Chennai** campus map (models/vit_campus.glb and .json, built by
+`blender/vit_campus.py`); it sorts after `35-biomes.js` because it registers its own biome.
+
 `47-glb.js` loads the Blender-made guns and hands from `models/` (built by `blender/build.py`);
 `vmGlbGun` and `vmGlbHands` return null until a model has arrived, and `window.__game.onModels` swaps it in.
 
